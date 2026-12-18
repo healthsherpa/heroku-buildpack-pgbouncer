@@ -12,7 +12,19 @@ cd "$temp_dir"
 echo "Temp dir: $temp_dir"
 
 echo "Downloading $pgbouncer_tarball_url"
-curl -L "$pgbouncer_tarball_url" | tar xzv
+curl -L "$pgbouncer_tarball_url" -o "$temp_dir/pgbouncer.tar.gz"
+python3 - <<'PY'
+import pathlib
+import tarfile
+
+with tarfile.open("pgbouncer.tar.gz", "r:gz") as archive:
+    members = archive.getmembers()
+    for member in members:
+        path = pathlib.PurePosixPath(member.name)
+        if path.is_absolute() or ".." in path.parts or not (member.isfile() or member.isdir()):
+            raise ValueError(f"Unsafe archive member: {member.name}")
+    archive.extractall(members=members)
+PY
 
 if [ -d "/buildpack/support/patchfiles/${PGBOUNCER_VERSION}" ]
 then
@@ -31,7 +43,9 @@ fi
 
 		./configure \
 			--prefix=/tmp/pgbouncer
-	make -j 2 install
+	make -j 2 pgbouncer
+	mkdir -p /tmp/pgbouncer/bin
+	install -m 755 pgbouncer /tmp/pgbouncer/bin/pgbouncer
 )
 
 tar -zcvf /buildpack/pgbouncer-"${STACK}".tgz -C /tmp/pgbouncer .
