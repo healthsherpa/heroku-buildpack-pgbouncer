@@ -13,6 +13,10 @@
 
 ## Upstream releases
 
+## v0.22.0 (December 18, 2026)
+
+* Update PgBouncer to v1.26.2, including [upstream security fixes](https://www.pgbouncer.org/changelog.html#pgbouncer-126x)
+
 ## v0.21.0 (June 30, 2026)
 
 * * Update pgbouncer to v1.25.2
